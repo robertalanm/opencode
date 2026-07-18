@@ -8,6 +8,11 @@ const wordmark = [
   `█  █ █  █ █▀▀▀ █  █ █    █  █ █  █ █▀▀▀`,
   `▀▀▀▀ █▀▀▀ ▀▀▀▀ ▀  ▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀`,
 ]
+const sybilWordmark = [
+  `┏━┓╻ ╻┏┓ ╻╻  `,
+  `┗━┓┗┳┛┣┻┓┃┃  `,
+  `┗━┛ ╹ ┗━┛╹┗━╸`,
+]
 
 export class CancelledError extends Schema.TaggedErrorClass<CancelledError>()("UICancelledError", {}) {}
 
@@ -46,6 +51,11 @@ export function empty() {
 }
 
 export function logo(pad?: string) {
+  if (process.env.SYBIL_CLI === "1") {
+    const prefix = process.stdout.isTTY || process.stderr.isTTY ? "\x1b[38;5;42m" : ""
+    const suffix = prefix ? Style.TEXT_NORMAL : ""
+    return sybilWordmark.map((row) => (pad ?? "") + prefix + row + suffix).join(EOL)
+  }
   if (!process.stdout.isTTY && !process.stderr.isTTY) {
     const result = []
     for (const row of wordmark) {

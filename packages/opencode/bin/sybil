@@ -1,0 +1,32 @@
+#!/usr/bin/env bun
+
+import { fileURLToPath } from "node:url"
+
+const entrypoint = fileURLToPath(new URL("../src/index.ts", import.meta.url))
+const child = Bun.spawn(
+  [process.execPath, "run", "--conditions=browser", entrypoint, ...process.argv.slice(2)],
+  {
+    cwd: process.cwd(),
+    env: {
+      ...process.env,
+      SYBIL_CLI: "1",
+    },
+    stdin: "inherit",
+    stdout: "inherit",
+    stderr: "inherit",
+  },
+)
+
+const forward = (signal: NodeJS.Signals) => {
+  try {
+    child.kill(signal)
+  } catch {
+    // The child may have already exited.
+  }
+}
+
+process.on("SIGINT", () => forward("SIGINT"))
+process.on("SIGTERM", () => forward("SIGTERM"))
+process.on("SIGHUP", () => forward("SIGHUP"))
+
+process.exit(await child.exited)
